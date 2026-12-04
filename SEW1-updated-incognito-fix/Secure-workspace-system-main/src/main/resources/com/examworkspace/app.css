@@ -1,0 +1,2414 @@
+/* ============================================================
+   Keystone - Windows 11 Fluent Dual-Theme Design System
+   Default: Refined Dark Fluent  |  Toggle: .theme-light
+   ============================================================ */
+
+.root {
+    /* Surfaces */
+    -color-canvas: #0b0f19;
+    -color-rail: #0f1523;
+    -color-surface: #141c2e;
+    -color-surface-elevated: #1a243a;
+    -color-surface-hover: #212e48;
+    -color-input: #0f1625;
+    -color-input-hover: #131c2e;
+    -color-seg-bg: #0e1422;
+    -color-seg-thumb: #1e2b45;
+    -color-hero-start: #121c33;
+    -color-hero-end: #0c1221;
+    -color-modal-chrome: #0f1524;
+
+    /* Borders */
+    -color-border: #223049;
+    -color-border-subtle: rgba(255, 255, 255, 0.06);
+    -color-border-strong: #324466;
+
+    /* Typography */
+    -color-text: #f1f5f9;
+    -color-text-secondary: #94a3b8;
+    -color-text-muted: #64748b;
+
+    /* Primary Accent (Cobalt Blue) */
+    -color-accent: #3b82f6;
+    -color-accent-hover: #2563eb;
+    -color-accent-press: #1d4ed8;
+    -color-accent-soft: rgba(59, 130, 246, 0.15);
+    -color-accent-border: rgba(59, 130, 246, 0.40);
+    -color-accent-text: #93c5fd;
+
+    /* Semantic: Success (Emerald) */
+    -color-success: #10b981;
+    -color-success-soft: rgba(16, 185, 129, 0.14);
+    -color-success-border: rgba(16, 185, 129, 0.36);
+    -color-success-text: #6ee7b7;
+
+    /* Semantic: Warning (Amber) */
+    -color-warn: #f59e0b;
+    -color-warn-soft: rgba(245, 158, 11, 0.15);
+    -color-warn-border: rgba(245, 158, 11, 0.38);
+    -color-warn-text: #fcd34d;
+
+    /* Semantic: Danger (Rose / Crimson) */
+    -color-danger: #ef4444;
+    -color-danger-hover: #dc2626;
+    -color-danger-soft: rgba(239, 68, 68, 0.14);
+    -color-danger-border: rgba(239, 68, 68, 0.38);
+    -color-danger-text: #fca5a5;
+
+    /* Elevation & Chrome */
+    -color-shadow: rgba(0, 0, 0, 0.38);
+    -color-shadow-soft: rgba(0, 0, 0, 0.22);
+    -color-thumb: #334155;
+    -color-thumb-hover: #475569;
+    -color-row-hover: rgba(255, 255, 255, 0.045);
+    -color-row-alt: rgba(255, 255, 255, 0.02);
+    -color-backdrop: rgba(6, 10, 18, 0.92);
+
+    /* IDE Syntax Highlighting (VS Code Dark+ inspired) */
+    -syntax-keyword: #569cd6;
+    -syntax-control: #c586c0;
+    -syntax-type: #4ec9b0;
+    -syntax-string: #ce9178;
+    -syntax-comment: #6a9955;
+    -syntax-number: #b5cea8;
+    -syntax-function: #dcdcaa;
+    -syntax-annotation: #9cdcfe;
+    -syntax-bracket: #ffd700;
+    -syntax-bracket-match-bg: rgba(59, 130, 246, 0.28);
+    -syntax-current-line: rgba(255, 255, 255, 0.045);
+
+    /* JavaFX Modena Base Overrides */
+    -fx-font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-accent: -color-accent;
+    -fx-focus-color: -color-accent;
+    -fx-faint-focus-color: transparent;
+    -fx-background-color: -color-canvas;
+    -fx-base: -color-surface;
+    -fx-control-inner-background: -color-input;
+    -fx-text-base-color: -color-text;
+}
+
+.root.theme-light,
+.app-dialog.theme-light,
+.ide-autocomplete-popup.theme-light {
+    /* Surfaces */
+    -color-canvas: #f3f6fb;
+    -color-rail: #f8fafc;
+    -color-surface: #ffffff;
+    -color-surface-elevated: #f8fafc;
+    -color-surface-hover: #eef2f7;
+    -color-input: #ffffff;
+    -color-input-hover: #f8fafc;
+    -color-seg-bg: #e2e8f0;
+    -color-seg-thumb: #ffffff;
+    -color-hero-start: #eff6ff;
+    -color-hero-end: #e2e8f0;
+    -color-modal-chrome: #f8fafc;
+
+    /* Borders */
+    -color-border: #e2e8f0;
+    -color-border-subtle: rgba(15, 23, 42, 0.06);
+    -color-border-strong: #cbd5e1;
+
+    /* Typography */
+    -color-text: #0f172a;
+    -color-text-secondary: #475569;
+    -color-text-muted: #64748b;
+
+    /* Primary Accent (Cobalt Blue) */
+    -color-accent: #2563eb;
+    -color-accent-hover: #1d4ed8;
+    -color-accent-press: #1e40af;
+    -color-accent-soft: rgba(37, 99, 235, 0.10);
+    -color-accent-border: rgba(37, 99, 235, 0.30);
+    -color-accent-text: #1d4ed8;
+
+    /* Semantic: Success */
+    -color-success: #059669;
+    -color-success-soft: rgba(5, 150, 105, 0.10);
+    -color-success-border: rgba(5, 150, 105, 0.30);
+    -color-success-text: #047857;
+
+    /* Semantic: Warning */
+    -color-warn: #d97706;
+    -color-warn-soft: rgba(217, 119, 6, 0.10);
+    -color-warn-border: rgba(217, 119, 6, 0.30);
+    -color-warn-text: #b45309;
+
+    /* Semantic: Danger */
+    -color-danger: #dc2626;
+    -color-danger-hover: #b91c1c;
+    -color-danger-soft: rgba(220, 38, 38, 0.09);
+    -color-danger-border: rgba(220, 38, 38, 0.30);
+    -color-danger-text: #b91c1c;
+
+    /* Elevation & Chrome */
+    -color-shadow: rgba(15, 23, 42, 0.12);
+    -color-shadow-soft: rgba(15, 23, 42, 0.06);
+    -color-thumb: #cbd5e1;
+    -color-thumb-hover: #94a3b8;
+    -color-row-hover: rgba(15, 23, 42, 0.04);
+    -color-row-alt: rgba(15, 23, 42, 0.015);
+    -color-backdrop: rgba(15, 23, 42, 0.72);
+
+    /* IDE Syntax Highlighting (VS Code Light+ inspired) */
+    -syntax-keyword: #0000ff;
+    -syntax-control: #af00db;
+    -syntax-type: #267f99;
+    -syntax-string: #a31515;
+    -syntax-comment: #008000;
+    -syntax-number: #098658;
+    -syntax-function: #795e26;
+    -syntax-annotation: #0070c1;
+    -syntax-bracket: #0431fa;
+    -syntax-bracket-match-bg: rgba(37, 99, 235, 0.18);
+    -syntax-current-line: rgba(37, 99, 235, 0.05);
+
+    -fx-background-color: -color-canvas;
+    -fx-base: -color-surface;
+    -fx-control-inner-background: -color-input;
+    -fx-text-base-color: -color-text;
+}
+
+.app-canvas,
+.dash-shell {
+    -fx-background-color: -color-canvas;
+}
+
+.label {
+    -fx-text-fill: -color-text;
+}
+
+.separator .line {
+    -fx-border-color: -color-border;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ============================================================
+   Icons
+   ============================================================ */
+.icon {
+    -fx-background-color: -color-text-secondary;
+}
+
+.icon-on-accent,
+.icon-on-danger,
+.icon-on-hero {
+    -fx-background-color: white;
+}
+
+.icon-accent {
+    -fx-background-color: -color-accent-text;
+}
+
+.icon-success {
+    -fx-background-color: -color-success-text;
+}
+
+.icon-warn {
+    -fx-background-color: -color-warn-text;
+}
+
+.icon-danger {
+    -fx-background-color: -color-danger-text;
+}
+
+.icon-empty {
+    -fx-background-color: -color-text-muted;
+}
+
+.icon-toast-ok {
+    -fx-background-color: -color-success-text;
+}
+
+.icon-toast-bad {
+    -fx-background-color: -color-danger-text;
+}
+
+/* ============================================================
+   Buttons (Crisp 7px Windows 11 Desktop Geometry)
+   ============================================================ */
+.button {
+    -fx-background-color: -color-surface-elevated;
+    -fx-background-radius: 7;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 7;
+    -fx-border-width: 1;
+    -fx-text-fill: -color-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-padding: 7 13;
+    -fx-graphic-text-gap: 7;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.button:pressed {
+    -fx-background-color: -color-border;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.button:focused {
+    -fx-border-color: -color-accent;
+}
+
+.button.primary,
+.button.pink {
+    -fx-background-color: -color-accent;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-effect: dropshadow(gaussian, -color-shadow-soft, 8, 0, 0, 2);
+}
+
+.button.primary .icon,
+.button.pink .icon {
+    -fx-background-color: white;
+}
+
+.button.primary:hover,
+.button.pink:hover {
+    -fx-background-color: -color-accent-hover;
+}
+
+.button.primary:pressed,
+.button.pink:pressed {
+    -fx-background-color: -color-accent-press;
+}
+
+.button.quiet {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-text;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-font-weight: bold;
+}
+
+.button.quiet:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.button.danger {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+    -fx-text-fill: -color-danger-text;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+}
+
+.button.danger .icon {
+    -fx-background-color: -color-danger-text;
+}
+
+.button.danger:hover {
+    -fx-background-color: -color-danger;
+    -fx-border-color: -color-danger;
+    -fx-text-fill: white;
+}
+
+.button.danger:hover .icon {
+    -fx-background-color: white;
+}
+
+.button.danger-solid {
+    -fx-background-color: -color-danger;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+}
+
+.button.danger-solid .icon {
+    -fx-background-color: white;
+}
+
+.button.danger-solid:hover {
+    -fx-background-color: -color-danger-hover;
+}
+
+.button.success-soft {
+    -fx-background-color: -color-success-soft;
+    -fx-border-color: -color-success-border;
+    -fx-text-fill: -color-success-text;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+}
+
+.button.success-soft .icon {
+    -fx-background-color: -color-success-text;
+}
+
+.button.success-soft:hover {
+    -fx-background-color: -color-success;
+    -fx-border-color: -color-success;
+    -fx-text-fill: white;
+}
+
+.button.success-soft:hover .icon {
+    -fx-background-color: white;
+}
+
+.button.success-solid {
+    -fx-background-color: -color-success;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+}
+
+.button.success-solid .icon {
+    -fx-background-color: white;
+}
+
+.button.success-solid:hover {
+    -fx-opacity: 0.92;
+}
+
+.button.ghost {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-accent-text;
+}
+
+.button.ghost .icon {
+    -fx-background-color: -color-accent-text;
+}
+
+.button.ghost:hover {
+    -fx-background-color: -color-accent-soft;
+}
+
+.button.sm {
+    -fx-padding: 5 11;
+    -fx-font-size: 12px;
+}
+
+.button.lg {
+    -fx-padding: 10 16;
+    -fx-font-size: 13.5px;
+}
+
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 6;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+
+.icon-button:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.icon-button:hover .icon {
+    -fx-background-color: -color-text;
+}
+
+.icon-button-danger:hover {
+    -fx-background-color: -color-danger-soft;
+}
+
+.icon-button-danger:hover .icon {
+    -fx-background-color: -color-danger-text;
+}
+
+.icon-button-on-dark .icon {
+    -fx-background-color: -color-text-secondary;
+}
+
+.icon-button-on-dark:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.icon-button-on-dark:hover .icon {
+    -fx-background-color: -color-text;
+}
+
+.hyperlink {
+    -fx-text-fill: -color-accent-text;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+}
+
+.hyperlink:hover {
+    -fx-underline: true;
+}
+
+/* ============================================================
+   Theme Toggle Button
+   ============================================================ */
+.theme-toggle {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 7 10;
+    -fx-cursor: hand;
+}
+
+.theme-toggle:hover {
+    -fx-background-color: -color-surface-hover;
+    -fx-border-color: -color-border-strong;
+}
+
+.theme-toggle-label {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.theme-toggle:hover .theme-toggle-label {
+    -fx-text-fill: -color-text;
+}
+
+.theme-toggle-pill {
+    -fx-background-color: -color-surface-hover;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 7;
+    -fx-background-radius: 5;
+}
+
+.theme-toggle-compact {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 11;
+    -fx-graphic-text-gap: 6;
+    -fx-cursor: hand;
+}
+
+.theme-toggle-compact:hover {
+    -fx-background-color: -color-surface-hover;
+    -fx-text-fill: -color-text;
+}
+
+/* ============================================================
+   Inputs, Pickers & Checkboxes
+   ============================================================ */
+.text-field,
+.password-field {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 7;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 7;
+    -fx-border-width: 1;
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-text-muted;
+    -fx-padding: 8 11;
+    -fx-highlight-fill: -color-accent;
+    -fx-highlight-text-fill: white;
+}
+
+.text-field:hover,
+.password-field:hover {
+    -fx-background-color: -color-input-hover;
+}
+
+.date-picker,
+.combo-box,
+.time-combo {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 7;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 7;
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-text-muted;
+    -fx-padding: 3 6;
+}
+
+.text-field:focused,
+.password-field:focused,
+.date-picker:focused,
+.combo-box:focused,
+.time-combo:focused {
+    -fx-border-color: -color-accent;
+    -fx-effect: dropshadow(gaussian, -color-accent-soft, 8, 0.35, 0, 0);
+}
+
+.date-picker .text-field,
+.combo-box .text-field,
+.time-combo .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-text;
+    -fx-padding: 4 6;
+}
+
+.combo-box .arrow-button,
+.time-combo .arrow-button,
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.combo-box .arrow,
+.time-combo .arrow {
+    -fx-background-color: -color-text-secondary;
+}
+
+.datetime-fields {
+    -fx-alignment: center-left;
+}
+
+.time-hint {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 0 4;
+}
+
+.time-colon {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.time-fields {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 7;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 7;
+    -fx-padding: 2 6;
+}
+
+.date-picker-popup,
+.combo-box-popup .list-view {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.combo-box-popup .list-cell {
+    -fx-text-fill: -color-text;
+    -fx-background-color: -color-surface;
+    -fx-padding: 6 10;
+}
+
+.combo-box-popup .list-cell:filled:hover,
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: -color-accent-soft;
+    -fx-text-fill: -color-text;
+}
+
+.date-picker-popup .month-year-pane,
+.date-picker-popup .calendar-grid,
+.date-picker-popup .spinner {
+    -fx-background-color: -color-surface;
+}
+
+.date-picker-popup .day-cell {
+    -fx-text-fill: -color-text;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+}
+
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: -color-accent-soft;
+    -fx-text-fill: -color-text;
+}
+
+.date-picker-popup .day-cell:selected,
+.date-picker-popup .day-cell.selected {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.date-picker-popup .today {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent;
+    -fx-border-radius: 6;
+    -fx-text-fill: -color-accent-text;
+    -fx-font-weight: bold;
+}
+
+.date-picker-popup .day-cell.outside-month {
+    -fx-text-fill: -color-text-muted;
+    -fx-opacity: 0.45;
+}
+
+.date-picker-popup .spinner .button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.date-picker-popup .spinner .button:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.date-picker-popup .spinner .button .left-arrow,
+.date-picker-popup .spinner .button .right-arrow {
+    -fx-background-color: -color-text-secondary;
+}
+
+.date-picker-popup .spinner Label {
+    -fx-text-fill: -color-text;
+    -fx-font-weight: bold;
+}
+
+.date-picker-popup .day-name-cell {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+}
+
+.text-field.with-affix,
+.password-field.with-affix {
+    -fx-padding: 8 40 8 11;
+}
+
+.password-field {
+    -fx-control-inner-background: transparent;
+}
+
+.password-field .text {
+    -fx-fill: -color-text;
+}
+
+.field-label {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.field-toggle {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 5;
+    -fx-cursor: hand;
+}
+
+.field-toggle .icon {
+    -fx-background-color: -color-text-muted;
+}
+
+.field-toggle:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.field-toggle:hover .icon,
+.field-toggle:selected .icon {
+    -fx-background-color: -color-accent-text;
+}
+
+.check-box {
+    -fx-text-fill: -color-text;
+}
+
+.check-box .box {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 3;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -color-accent;
+    -fx-border-color: -color-accent;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: white;
+}
+
+.search-field {
+    -fx-pref-width: 240;
+}
+
+/* ============================================================
+   Startup Launch Screen
+   ============================================================ */
+.launch-root {
+    -fx-background-color: -color-canvas;
+}
+
+.launch-wordmark {
+    -fx-font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.launch-tagline {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-accent-text;
+}
+
+.launch-status {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-muted;
+}
+
+.launch-bar-track {
+    -fx-background-color: -color-border;
+    -fx-background-radius: 4;
+    -fx-pref-width: 180;
+    -fx-max-width: 180;
+    -fx-pref-height: 4;
+    -fx-max-height: 4;
+}
+
+.launch-bar-fill {
+    -fx-background-color: -color-accent;
+    -fx-background-radius: 4;
+}
+
+/* ============================================================
+   Auth Screens (Role-Aware Split Layout)
+   ============================================================ */
+.auth-root {
+    -fx-background-color: -color-canvas;
+    -fx-padding: 20;
+}
+
+.auth-hero {
+    -fx-background-color: linear-gradient(to bottom right, -color-hero-start 0%, -color-hero-end 100%);
+    -fx-background-radius: 14;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 32 30 28 30;
+    -fx-min-width: 340px;
+    -fx-pref-width: 370px;
+    -fx-max-width: 390px;
+}
+
+.hero-headline {
+    -fx-font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.hero-blurb {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 13px;
+}
+
+.hero-footnote {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 11.5px;
+}
+
+.hero-feature-icon {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-max-width: 32px;
+    -fx-max-height: 32px;
+}
+
+.hero-feature-title {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.hero-feature-text {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12px;
+}
+
+.auth-form-area {
+    -fx-background-color: transparent;
+    -fx-padding: 12 24 20 24;
+}
+
+.auth-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 28 28 24 28;
+    -fx-effect: dropshadow(gaussian, -color-shadow-soft, 20, 0, 0, 6);
+}
+
+.form-title {
+    -fx-font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.form-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.form-footer .label {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12.5px;
+}
+
+.banner {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 10 12;
+}
+
+.banner-danger {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+}
+
+.banner-danger .label {
+    -fx-text-fill: -color-danger-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.or-line {
+    -fx-background-color: -color-border;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+}
+
+.or-label {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.google-button {
+    -fx-background-color: -color-surface-elevated;
+    -fx-border-color: -color-border-strong;
+    -fx-text-fill: -color-text;
+    -fx-font-weight: bold;
+}
+
+.google-button:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.google-mark {
+    -fx-text-fill: #3b82f6;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-min-width: 18px;
+    -fx-alignment: center;
+}
+
+.google-sheet-mark {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-min-width: 40px;
+    -fx-min-height: 40px;
+    -fx-max-width: 40px;
+    -fx-max-height: 40px;
+}
+
+.google-sheet-mark .label {
+    -fx-text-fill: -color-accent-text;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+/* ============================================================
+   Unified Docked Windows 11 Navigation Rail
+   ============================================================ */
+.nav-rail {
+    -fx-background-color: -color-rail;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 18 14 14 14;
+    -fx-min-width: 244px;
+    -fx-pref-width: 248px;
+    -fx-max-width: 260px;
+}
+
+.brand {
+    -fx-padding: 2 4 6 4;
+}
+
+.brand-title {
+    -fx-font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 15.5px;
+    -fx-font-weight: bold;
+}
+
+.brand-kicker {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.side-section {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 8 2 8;
+}
+
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-text-secondary;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-padding: 8 10;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.nav-item:hover {
+    -fx-background-color: -color-surface-hover;
+    -fx-text-fill: -color-text;
+}
+
+.nav-item:hover .icon {
+    -fx-background-color: -color-text;
+}
+
+.nav-item-active {
+    -fx-background-color: -color-surface-elevated;
+    -fx-border-color: -color-border-strong;
+    -fx-text-fill: -color-text;
+}
+
+.nav-item-active .icon {
+    -fx-background-color: -color-accent-text;
+}
+
+.nav-indicator {
+    -fx-background-color: transparent;
+    -fx-background-radius: 2;
+    -fx-min-width: 3px;
+    -fx-pref-width: 3px;
+    -fx-max-width: 3px;
+    -fx-min-height: 16px;
+    -fx-pref-height: 16px;
+    -fx-max-height: 16px;
+}
+
+.nav-indicator-active {
+    -fx-background-color: -color-accent;
+}
+
+.side-scroll {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.side-room {
+    -fx-background-color: transparent;
+    -fx-background-radius: 7;
+    -fx-border-color: transparent;
+    -fx-border-radius: 7;
+    -fx-padding: 7 10;
+    -fx-cursor: hand;
+}
+
+.side-room:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.side-room-active {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent-border;
+}
+
+.side-room-name {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.side-count {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 11.5px;
+}
+
+.side-empty {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 12px;
+    -fx-padding: 4 10;
+}
+
+.side-footer {
+    -fx-border-color: -color-border;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 12 0 0 0;
+}
+
+.side-user {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 9 10;
+}
+
+.user-name {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.user-handle {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 11px;
+}
+
+.avatar-text {
+    -fx-font-weight: bold;
+}
+
+/* ============================================================
+   Animated SegmentedTabs
+   ============================================================ */
+.segmented-tabs {
+    -fx-background-color: -color-seg-bg;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 3;
+}
+
+.segmented-thumb {
+    -fx-background-color: -color-seg-thumb;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-effect: dropshadow(gaussian, -color-shadow-soft, 5, 0, 0, 1);
+}
+
+.segmented-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 6 12;
+    -fx-cursor: hand;
+}
+
+.segmented-btn:hover {
+    -fx-background-color: transparent;
+}
+
+.segmented-btn .segmented-label {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.segmented-btn .segmented-icon {
+    -fx-background-color: -color-text-muted;
+}
+
+.segmented-btn:hover .segmented-label {
+    -fx-text-fill: -color-text;
+}
+
+.segmented-btn-active .segmented-label {
+    -fx-text-fill: -color-text;
+}
+
+.segmented-btn-active .segmented-icon {
+    -fx-background-color: -color-accent-text;
+}
+
+.segmented-badge {
+    -fx-background-color: -color-surface-hover;
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 6;
+    -fx-background-radius: 99;
+}
+
+.segmented-btn-active .segmented-badge {
+    -fx-background-color: -color-accent-soft;
+    -fx-text-fill: -color-accent-text;
+}
+
+.segmented-badge-alert {
+    -fx-background-color: -color-danger;
+    -fx-text-fill: white;
+}
+
+/* ============================================================
+   Main Pages, Headers, Status Pills & Server Badge
+   ============================================================ */
+.page,
+.dash-main {
+    -fx-padding: 22 26 20 26;
+    -fx-background-color: transparent;
+}
+
+.dash-kicker {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+}
+
+.dash-title,
+.page-title {
+    -fx-font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.page-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.breadcrumb .label,
+.breadcrumb .hyperlink {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-muted;
+}
+
+.breadcrumb .hyperlink {
+    -fx-text-fill: -color-accent-text;
+}
+
+.breadcrumb-current {
+    -fx-text-fill: -color-text-secondary;
+}
+
+.server-badge {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 11;
+    -fx-graphic-text-gap: 7;
+    -fx-cursor: hand;
+}
+
+.server-badge:hover {
+    -fx-background-color: -color-surface-hover;
+    -fx-border-color: -color-border-strong;
+    -fx-text-fill: -color-text;
+}
+
+.server-badge .icon {
+    -fx-background-color: -color-success-text;
+}
+
+.live-pill {
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-padding: 6 11;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.live-pill-on {
+    -fx-background-color: -color-success-soft;
+    -fx-border-color: -color-success-border;
+}
+
+.live-pill-on .label {
+    -fx-text-fill: -color-success-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.live-pill-idle {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+}
+
+.live-pill-idle .label {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.status-dot {
+    -fx-background-radius: 99;
+    -fx-min-width: 7px;
+    -fx-min-height: 7px;
+    -fx-max-width: 7px;
+    -fx-max-height: 7px;
+}
+
+.dot-live {
+    -fx-background-color: -color-success;
+}
+
+.dot-upcoming {
+    -fx-background-color: -color-accent;
+}
+
+.dot-ended {
+    -fx-background-color: -color-text-muted;
+}
+
+.dot-danger {
+    -fx-background-color: -color-danger;
+}
+
+.status-pill {
+    -fx-background-radius: 99;
+    -fx-border-radius: 99;
+    -fx-padding: 2 9;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.status-live {
+    -fx-background-color: -color-success-soft;
+    -fx-border-color: -color-success-border;
+    -fx-text-fill: -color-success-text;
+}
+
+.status-upcoming {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent-border;
+    -fx-text-fill: -color-accent-text;
+}
+
+.status-ended {
+    -fx-background-color: -color-surface-hover;
+    -fx-border-color: -color-border;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.room-code-pill {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -color-accent-text;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 9;
+}
+
+/* ============================================================
+   Dashboard Cards & Inspector Panel
+   ============================================================ */
+.exam-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 15;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, -color-shadow-soft, 10, 0, 0, 2);
+}
+
+.exam-card:hover {
+    -fx-border-color: -color-accent-border;
+}
+
+.exam-card-selected {
+    -fx-border-color: -color-accent;
+    -fx-border-width: 1.5;
+    -fx-background-color: -color-surface-elevated;
+}
+
+.exam-card-name {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 15.5px;
+    -fx-font-weight: bold;
+}
+
+.exam-card-code {
+    -fx-text-fill: -color-accent-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+}
+
+.exam-card-when,
+.card-meta {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12px;
+}
+
+.exam-panel {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 11;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+    -fx-padding: 18 20;
+    -fx-effect: dropshadow(gaussian, -color-shadow-soft, 12, 0, 0, 3);
+}
+
+.panel-header-bar {
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 12 0;
+}
+
+.panel-title {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.section-heading {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.panel-subtitle,
+.cred-note {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12px;
+}
+
+.panel-status {
+    -fx-padding: 3 10;
+    -fx-background-radius: 99;
+    -fx-border-radius: 99;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.cred-box {
+    -fx-background-color: -color-canvas;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8;
+    -fx-padding: 10 13;
+}
+
+.cred-caption {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+}
+
+.cred-value {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+}
+
+.chip {
+    -fx-background-color: -color-surface-hover;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 8;
+}
+
+.chip-accent {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent-border;
+    -fx-text-fill: -color-accent-text;
+}
+
+.chip-success {
+    -fx-background-color: -color-success-soft;
+    -fx-border-color: -color-success-border;
+    -fx-text-fill: -color-success-text;
+}
+
+.chip-danger {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+    -fx-text-fill: -color-danger-text;
+}
+
+.chip-warn {
+    -fx-background-color: -color-warn-soft;
+    -fx-border-color: -color-warn-border;
+    -fx-text-fill: -color-warn-text;
+}
+
+.mini-chip,
+.app-chip,
+.add-tile {
+    -fx-background-color: -color-surface-elevated;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8;
+    -fx-padding: 6 10;
+}
+
+.app-chip:hover {
+    -fx-border-color: -color-border-strong;
+    -fx-background-color: -color-surface-hover;
+}
+
+.mini-chip-name,
+.app-chip-name {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.app-chip-kind,
+.mini-more {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 11px;
+}
+
+.chip-remove {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text-muted;
+    -fx-border-color: transparent;
+    -fx-padding: 0 5;
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+}
+
+.chip-remove:hover {
+    -fx-text-fill: -color-danger-text;
+    -fx-background-color: -color-danger-soft;
+    -fx-background-radius: 5;
+}
+
+.add-tile {
+    -fx-text-fill: -color-text-secondary;
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+    -fx-border-style: dashed;
+    -fx-border-color: -color-border-strong;
+}
+
+.add-tile:hover {
+    -fx-border-color: -color-accent;
+    -fx-text-fill: -color-accent-text;
+    -fx-background-color: -color-accent-soft;
+}
+
+.app-glyph {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.glyph-initials {
+    -fx-text-fill: -color-accent-text;
+    -fx-font-weight: bold;
+}
+
+/* ============================================================
+   App ListView & Selection Bar
+   ============================================================ */
+.app-list {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-padding: 6;
+}
+
+.app-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 7;
+    -fx-padding: 4 6;
+}
+
+.app-list .list-cell:filled:hover {
+    -fx-background-color: -color-row-hover;
+}
+
+.app-list .list-cell:filled:selected {
+    -fx-background-color: -color-accent-soft;
+}
+
+.app-list .list-cell:filled:selected .cell-title {
+    -fx-text-fill: -color-text;
+}
+
+.app-row {
+    -fx-padding: 6 6;
+}
+
+.cell-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.cell-subtitle {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-text-muted;
+}
+
+.selection-bar {
+    -fx-background-color: -color-surface-elevated;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-accent-border;
+    -fx-border-radius: 8;
+    -fx-padding: 9 13;
+}
+
+.selection-count {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-accent-text;
+}
+
+/* ============================================================
+   Live Monitor KPIs, Banners, Roster, Submissions & TableView
+   ============================================================ */
+.metric-card {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 10 14;
+    -fx-effect: dropshadow(gaussian, -color-shadow-soft, 6, 0, 0, 1);
+}
+
+.metric-value {
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.metric-value-success { -fx-text-fill: -color-success-text; }
+.metric-value-danger  { -fx-text-fill: -color-danger-text; }
+.metric-value-warn    { -fx-text-fill: -color-warn-text; }
+.metric-value-accent  { -fx-text-fill: -color-accent-text; }
+.metric-value-muted   { -fx-text-fill: -color-text-secondary; }
+
+.metric-label {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.locked-alert-card {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 12 16;
+}
+
+.locked-alert-heading {
+    -fx-text-fill: -color-danger-text;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.locked-alert-row {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+}
+
+.unlock-code-badge {
+    -fx-background-color: -color-warn-soft;
+    -fx-border-color: -color-warn-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -color-warn-text;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 8;
+}
+
+.monitor-banner-ok {
+    -fx-background-color: -color-success-soft;
+    -fx-border-color: -color-success-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14;
+}
+
+.monitor-banner-ok .label {
+    -fx-text-fill: -color-success-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.monitor-banner-warn {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14;
+}
+
+.monitor-banner-warn .label {
+    -fx-text-fill: -color-danger-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.monitor-banner-alarm {
+    -fx-background-color: -color-danger;
+    -fx-border-color: -color-danger;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14;
+}
+
+.monitor-banner-alarm .label {
+    -fx-text-fill: white;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.roster-card {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 16;
+}
+
+.roster-row {
+    -fx-background-color: -color-canvas;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 7 11;
+}
+
+.roster-row-disconnected {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+}
+
+.submission-card {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 16;
+}
+
+.submission-row {
+    -fx-background-color: -color-canvas;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 9 12;
+}
+
+/* Enterprise TableView Styling */
+.violation-table {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-table-cell-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.violation-table .column-header-background {
+    -fx-background-color: -color-surface-elevated;
+    -fx-background-radius: 10 10 0 0;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 0 1 0;
+}
+
+.violation-table .column-header,
+.violation-table .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 36px;
+}
+
+.violation-table .column-header .label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text-muted;
+    -fx-alignment: center-left;
+    -fx-padding: 0 8;
+}
+
+.violation-table .table-row-cell {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 52px;
+}
+
+.violation-table .table-row-cell:odd {
+    -fx-background-color: -color-row-alt;
+}
+
+.violation-table .table-row-cell:filled:hover {
+    -fx-background-color: -color-row-hover;
+}
+
+.violation-table .table-row-cell:filled:selected {
+    -fx-background-color: -color-accent-soft;
+}
+
+.violation-table .table-cell {
+    -fx-alignment: center-left;
+    -fx-padding: 6 10;
+    -fx-text-fill: -color-text;
+}
+
+.violation-table .placeholder .label {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 13px;
+}
+
+.table-cell-strong {
+    -fx-text-fill: -color-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+}
+
+.table-cell-danger {
+    -fx-text-fill: -color-danger-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+}
+
+.table-cell-dim {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 11.5px;
+}
+
+.table-cell-mono {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 11.5px;
+}
+
+/* ============================================================
+   Student Websites, Built-In Editor & Lock Overlay
+   ============================================================ */
+.policy-banner-open {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 20 22;
+}
+
+.policy-banner-enforced {
+    -fx-background-color: -color-success-soft;
+    -fx-border-color: -color-success-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 18;
+}
+
+.policy-banner-warn {
+    -fx-background-color: -color-warn-soft;
+    -fx-border-color: -color-warn-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 16 18;
+}
+
+.website-card {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 12 16;
+}
+
+.website-card:hover {
+    -fx-border-color: -color-accent-border;
+}
+
+.editor-card {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 16 16 16;
+}
+
+.editor-textarea {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: -color-text;
+    -fx-font-family: "Cascadia Mono", Consolas, "Segoe UI", monospace;
+    -fx-font-size: 13.5px;
+    -fx-highlight-fill: -color-accent;
+    -fx-highlight-text-fill: white;
+}
+
+.editor-textarea .content {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12;
+}
+
+.editor-textarea:focused {
+    -fx-border-color: -color-accent;
+}
+
+.status-text-ok   { -fx-text-fill: -color-success-text; -fx-font-size: 12px; -fx-font-weight: bold; }
+.status-text-warn { -fx-text-fill: -color-warn-text;    -fx-font-size: 12px; -fx-font-weight: bold; }
+.status-text-bad  { -fx-text-fill: -color-danger-text;  -fx-font-size: 12px; -fx-font-weight: bold; }
+.status-text-info { -fx-text-fill: -color-accent-text;  -fx-font-size: 12px; -fx-font-weight: bold; }
+.status-text-muted { -fx-text-fill: -color-text-secondary; -fx-font-size: 12px; }
+
+.lock-overlay {
+    -fx-background-color: -color-backdrop;
+}
+
+.lock-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -color-danger-border;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 14;
+    -fx-padding: 34 32;
+    -fx-effect: dropshadow(gaussian, -color-shadow, 32, 0, 0, 10);
+}
+
+.lock-icon-badge {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-min-width: 56px;
+    -fx-min-height: 56px;
+    -fx-max-width: 56px;
+    -fx-max-height: 56px;
+}
+
+.lock-title {
+    -fx-font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.lock-reason-box {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14;
+    -fx-text-fill: -color-danger-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.lock-code-field {
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 14;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+/* ============================================================
+   Empty States
+   ============================================================ */
+.empty-state {
+    -fx-padding: 36;
+}
+
+.empty-icon {
+    -fx-background-color: -color-surface-elevated;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+    -fx-min-width: 56px;
+    -fx-min-height: 56px;
+    -fx-max-width: 56px;
+    -fx-max-height: 56px;
+}
+
+.empty-title {
+    -fx-font-size: 15.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.empty-message {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+/* ============================================================
+   Scrolling (Slim Windows 11 Style)
+   ============================================================ */
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.edge-to-edge {
+    -fx-border-color: transparent;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-pref-width: 9px;
+    -fx-pref-height: 9px;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -color-thumb;
+    -fx-background-radius: 99;
+    -fx-background-insets: 2;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -color-thumb-hover;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: null;
+    -fx-padding: 0;
+}
+
+.list-view,
+.list-view:focused {
+    -fx-background-insets: 0;
+}
+
+/* ============================================================
+   Dialogs & Secondary Modal Stages
+   ============================================================ */
+.dialog-pane,
+.app-dialog {
+    -fx-background-color: -color-surface;
+}
+
+.app-dialog > .dialog-content {
+    -fx-padding: 22 24 8 24;
+}
+
+.app-dialog > .button-bar {
+    -fx-min-height: 58px;
+    -fx-background-color: -color-modal-chrome;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1 0 0 0;
+}
+
+.app-dialog > .button-bar > .container {
+    -fx-padding: 12 24 14 24;
+    -fx-background-color: transparent;
+}
+
+.dialog-title {
+    -fx-font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.dialog-message {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.dialog-icon {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-min-width: 40px;
+    -fx-min-height: 40px;
+    -fx-max-width: 40px;
+    -fx-max-height: 40px;
+}
+
+.dialog-icon-accent {
+    -fx-background-color: -color-accent-soft;
+    -fx-border-color: -color-accent-border;
+}
+
+.dialog-icon-danger {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+}
+
+.modal-header {
+    -fx-background-color: -color-modal-chrome;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 16 22 14 22;
+}
+
+.modal-body {
+    -fx-background-color: -color-surface;
+    -fx-padding: 16 22;
+}
+
+.modal-footer {
+    -fx-background-color: -color-modal-chrome;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 12 22;
+}
+
+.picker-status {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-muted;
+}
+
+.progress-indicator {
+    -fx-progress-color: -color-accent;
+}
+
+.url-policy-dialog .check-title,
+.check-title {
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text;
+}
+
+.url-summary {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-size: 12px;
+    -fx-background-color: -color-canvas;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 8 11;
+}
+
+.error-label {
+    -fx-text-fill: -color-danger-text;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* ============================================================
+   Toasts & Tooltips
+   ============================================================ */
+.toast-layer {
+    -fx-padding: 20 24;
+}
+
+.toast {
+    -fx-background-color: -color-surface-elevated;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 11 15;
+    -fx-effect: dropshadow(gaussian, -color-shadow, 18, 0, 0, 5);
+}
+
+.toast-success {
+    -fx-border-color: -color-border-strong -color-border-strong -color-border-strong -color-success;
+    -fx-border-width: 1 1 1 3;
+}
+
+.toast-danger {
+    -fx-border-color: -color-border-strong -color-border-strong -color-border-strong -color-danger;
+    -fx-border-width: 1 1 1 3;
+}
+
+.toast .label {
+    -fx-text-fill: -color-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.tooltip {
+    -fx-background-color: -color-surface-elevated;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 12px;
+    -fx-padding: 6 10;
+    -fx-effect: dropshadow(gaussian, -color-shadow-soft, 10, 0, 0, 3);
+}
+
+/* ============================================================
+   ScreenShare Live Broadcast Window
+   ============================================================ */
+.broadcast-root {
+    -fx-background-color: -color-canvas;
+}
+
+.broadcast-bar {
+    -fx-background-color: -color-modal-chrome;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 8 14;
+}
+
+.broadcast-live-badge {
+    -fx-background-color: -color-danger-soft;
+    -fx-border-color: -color-danger-border;
+    -fx-border-radius: 99;
+    -fx-background-radius: 99;
+    -fx-padding: 3 10;
+}
+
+.broadcast-live-badge .label {
+    -fx-text-fill: -color-danger-text;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+/* ============================================================
+   Built-In Code IDE (CodeIdePane)
+   ============================================================ */
+.ide-split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.ide-split-pane > .split-pane-divider {
+    -fx-background-color: -color-border;
+    -fx-padding: 1;
+}
+
+.ide-editor-frame {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 1;
+}
+
+.ide-editor-scroll {
+    -fx-background-color: transparent;
+}
+
+.ide-code-area {
+    -fx-background-color: -color-input;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 13.5px;
+    -fx-padding: 6 0 6 0;
+}
+
+.ide-code-area .text {
+    -fx-fill: -color-text;
+}
+
+.ide-code-area .caret {
+    -fx-stroke: -color-accent;
+    -fx-stroke-width: 1.8px;
+}
+
+.ide-code-area .selection {
+    -fx-fill: -color-accent-soft;
+}
+
+.ide-code-area .paragraph-box:has-caret {
+    -fx-background-color: -syntax-current-line;
+}
+
+.ide-code-area .lineno {
+    -fx-background-color: -color-surface-elevated;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 1 0 0;
+    -fx-text-fill: -color-text-muted;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 12px;
+    -fx-padding: 0 10 0 10;
+    -fx-min-width: 44px;
+    -fx-alignment: center-right;
+}
+
+/* Syntax Token Classes */
+.ide-code-area .syntax-keyword {
+    -fx-fill: -syntax-keyword;
+    -fx-font-weight: bold;
+}
+
+.ide-code-area .syntax-control {
+    -fx-fill: -syntax-control;
+    -fx-font-weight: bold;
+}
+
+.ide-code-area .syntax-type {
+    -fx-fill: -syntax-type;
+}
+
+.ide-code-area .syntax-string {
+    -fx-fill: -syntax-string;
+}
+
+.ide-code-area .syntax-comment {
+    -fx-fill: -syntax-comment;
+    -fx-font-style: italic;
+}
+
+.ide-code-area .syntax-number {
+    -fx-fill: -syntax-number;
+}
+
+.ide-code-area .syntax-function {
+    -fx-fill: -syntax-function;
+}
+
+.ide-code-area .syntax-annotation {
+    -fx-fill: -syntax-annotation;
+}
+
+.ide-code-area .syntax-bracket {
+    -fx-fill: -syntax-bracket;
+}
+
+.ide-code-area .syntax-bracket-match {
+    -rtfx-background-color: -syntax-bracket-match-bg;
+    -fx-font-weight: bold;
+}
+
+/* VS Code-Style Autocomplete Popup */
+.ide-autocomplete-popup {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, -color-shadow, 18, 0.18, 0, 6);
+}
+
+.ide-ac-list {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.ide-ac-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-padding: 3 8;
+}
+
+.ide-ac-list .list-cell:filled:hover {
+    -fx-background-color: -color-surface-hover;
+}
+
+.ide-ac-list .list-cell:filled:selected {
+    -fx-background-color: -color-accent-soft;
+}
+
+.ide-ac-badge {
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 9.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 5;
+    -fx-background-radius: 4;
+    -fx-min-width: 28px;
+    -fx-alignment: center;
+}
+
+.ide-ac-badge-keyword {
+    -fx-background-color: -color-accent-soft;
+    -fx-text-fill: -syntax-keyword;
+}
+
+.ide-ac-badge-type {
+    -fx-background-color: -color-success-soft;
+    -fx-text-fill: -syntax-type;
+}
+
+.ide-ac-badge-function {
+    -fx-background-color: -color-warn-soft;
+    -fx-text-fill: -syntax-function;
+}
+
+.ide-ac-badge-snippet {
+    -fx-background-color: -color-accent-soft;
+    -fx-text-fill: -syntax-control;
+}
+
+.ide-ac-badge-variable {
+    -fx-background-color: -color-surface-elevated;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.ide-ac-label {
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.ide-ac-detail {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-text-muted;
+}
+
+.ide-io-panel {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.ide-io-header {
+    -fx-background-color: -color-surface-elevated;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 0 1 0;
+    -fx-background-radius: 8 8 0 0;
+    -fx-padding: 5 10;
+}
+
+.ide-console {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-text;
+    -fx-font-family: "Cascadia Mono", Consolas, monospace;
+    -fx-font-size: 12.5px;
+    -fx-highlight-fill: -color-accent;
+    -fx-highlight-text-fill: white;
+}
+
+.ide-console .content {
+    -fx-background-color: -color-input;
+    -fx-padding: 8 10;
+}
