@@ -181,6 +181,8 @@ public final class StudentRoomMonitor {
 
     private volatile List<AllowedApp> apps = List.of();
     private volatile RoomLookup.RoomInfo roomInfo;
+    /** True once the room's allowed list was loaded at least once (see verdictFor). */
+    private volatile boolean allowedListLoaded;
     /** The room's website allowlist; re-read together with the allowed apps. */
     private volatile UrlAllowlistPolicy urlPolicy = UrlAllowlistPolicy.disabled();
 
@@ -192,6 +194,12 @@ public final class StudentRoomMonitor {
     private String lastLoggedKey;
     private String lastUnreadableKey;
     private final AtomicBoolean flagInFlight = new AtomicBoolean(false);
+
+    /** Blocked attempts within this window count toward a flag. */
+    static final long BLOCKED_WINDOW_MS = 60_000;
+    /** This many blocked attempts at the same app within the window flag it. */
+    static final int BLOCKED_ATTEMPTS_TO_FLAG = 3;
+    private final java.util.Map<String, java.util.ArrayDeque<Long>> blockedAttempts = new java.util.HashMap<>();
 
     /**
      * Last URL that was positively confirmed as ALLOWED or IDLE for a browser
@@ -648,6 +656,88 @@ public final class StudentRoomMonitor {
     }
 
     private Optional<String> allowReason(ForegroundMonitor.ActiveProcess p) {
+        return allowReason(p, false);
+    }
+
+    /**
+     * Called by {@code SystemInputGuard} each time it pushed a non-allowed app away
+     * from the foreground. The guard is faster than the 5-second grace, so without
+     * this a student could flash a forbidden app repeatedly and never be reported.
+     * Warns on each attempt; the third attempt at the same app within 60 seconds
+     * goes through the normal flag path (fresh allowed-list re-check first).
+     */
+    public void noteBlockedAttempt(ForegroundMonitor.ActiveProcess p) {
+        if (p == null || stopped || locked || LockStore.hasLocalLock(roomId, fallbackName)) {
+            return;
+        }
+        if (verdictFor(p) != AppVerdict.NOT_ALLOWED) {
+            return;   // re-check: allowed list may have changed, never punish allowed apps
+        }
+        boolean uwpHost = p.processName().equalsIgnoreCase("ApplicationFrameHost.exe");
+        String display = uwpHost && !p.windowTitle().isBlank() ? p.windowTitle() : p.processName();
+        String key = p.processName().toLowerCase(Locale.ROOT) + "|" + (uwpHost ? p.windowTitle() : "");
+        int count = recordBlockedAttempt(key, System.currentTimeMillis());
+        log("Blocked: " + display + " tried to come in front of the exam (attempt " + count + " of "
+                + BLOCKED_ATTEMPTS_TO_FLAG + " in " + (BLOCKED_WINDOW_MS / 1000) + " s)");
+        if (count >= BLOCKED_ATTEMPTS_TO_FLAG) {
+            if (flagInFlight.compareAndSet(false, true)) {
+                synchronized (blockedAttempts) {
+                    blockedAttempts.remove(key);
+                }
+                log("FLAG: " + display + " was opened " + count + " times \u2014 notifying the teacher.");
+                flag(p, display);
+            }
+        } else {
+            onWarning.accept(display + " isn't approved for this room and was blocked. Opening it again ("
+                    + (BLOCKED_ATTEMPTS_TO_FLAG - count) + " more time" + (BLOCKED_ATTEMPTS_TO_FLAG - count == 1 ? "" : "s")
+                    + ") will notify your teacher.");
+        }
+    }
+
+    /** Records one blocked attempt and returns how many fall inside the window. Visible for tests. */
+    int recordBlockedAttempt(String key, long now) {
+        synchronized (blockedAttempts) {
+            var q = blockedAttempts.computeIfAbsent(key, k -> new java.util.ArrayDeque<>());
+            q.addLast(now);
+            while (!q.isEmpty() && now - q.peekFirst() > BLOCKED_WINDOW_MS) {
+                q.removeFirst();
+            }
+            return q.size();
+        }
+    }
+
+    /**
+     * Quiet verdict for {@code SystemInputGuard}: may this window stay in front of
+     * the exam window? Uses exactly the same allowed-app rules as the violation
+     * check, but never logs, warns, flags or locks. Safe from any thread.
+     */
+    public AppVerdict verdictFor(ForegroundMonitor.ActiveProcess p) {
+        if (p == null) {
+            return AppVerdict.UNKNOWN;
+        }
+        try {
+            if (p.pid() == ownPid) {
+                return AppVerdict.ALLOWED;
+            }
+            String exe = p.processName() == null ? "" : p.processName().toLowerCase(Locale.ROOT).trim();
+            String path = p.executablePath() == null ? "" : p.executablePath().toLowerCase(Locale.ROOT).trim();
+            String title = p.windowTitle() == null ? "" : p.windowTitle().toLowerCase(Locale.ROOT).trim();
+            if (isSystemUiOrAlert(exe, path, title, p.windowClass())) {
+                return AppVerdict.SYSTEM_NEUTRAL;
+            }
+            if (urlPolicy.enabled() && BrowserProcesses.isBrowser(p.processName())) {
+                return AppVerdict.NEEDS_URL_CHECK;   // the page decides -- the monitor's job
+            }
+            if (!allowedListLoaded) {
+                return AppVerdict.UNKNOWN;
+            }
+            return allowReason(p, true).isPresent() ? AppVerdict.ALLOWED : AppVerdict.NOT_ALLOWED;
+        } catch (RuntimeException ex) {
+            return AppVerdict.UNKNOWN;
+        }
+    }
+
+    private Optional<String> allowReason(ForegroundMonitor.ActiveProcess p, boolean quiet) {
         String exe = p.processName().toLowerCase(Locale.ROOT).trim();
         String path = p.executablePath() == null ? "" : p.executablePath().toLowerCase(Locale.ROOT).trim();
         String title = p.windowTitle() == null ? "" : p.windowTitle().toLowerCase(Locale.ROOT).trim();
@@ -676,7 +766,7 @@ public final class StudentRoomMonitor {
             Optional<String> match = allowedApp.match(p.processName(), p.executablePath(), p.windowTitle());
             if (match.isPresent()) {
                 if (ProcessSecurityValidator.isRenamedImposter(p.processName(), p.executablePath(), allowedApp)) {
-                    log("SECURITY ALERT: " + p.processName() + " [" + p.executablePath() + "] is an IMPOSTER (renamed unallowed executable). Blocking.");
+                    if (!quiet) log("SECURITY ALERT: " + p.processName() + " [" + p.executablePath() + "] is an IMPOSTER (renamed unallowed executable). Blocking.");
                     continue;
                 }
                 return Optional.of("teacher allowed \"" + allowedApp.name() + "\" \u2014 matched " + match.get());
@@ -815,6 +905,7 @@ public final class StudentRoomMonitor {
             apps = List.copyOf(snapshot.apps());
             roomInfo = new RoomLookup.RoomInfo(roomId, "", "", List.copyOf(snapshot.processNames()));
             urlPolicy = RoomUrlPolicyService.loadPolicy(roomId);
+            allowedListLoaded = true;
             if (changed) {
                 log("Allowed list: " + (snapshot.apps().isEmpty() ? "(none)"
                         : String.join(", ", snapshot.apps().stream().map(AllowedApp::describe).toList())));

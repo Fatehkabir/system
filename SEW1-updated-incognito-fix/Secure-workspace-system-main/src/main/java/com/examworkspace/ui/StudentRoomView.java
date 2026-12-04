@@ -224,10 +224,16 @@ public class StudentRoomView extends StudentShell implements ExamWorkspaceApp.Le
             if (newScene != null) {
                 app.enterExamLockdown();
                 monitor.start();
+                // The input guard uses the room's own allowed-app rules to decide which
+                // windows may sit in front of the exam window.
+                SystemInputGuard.setAppJudge(monitor::verdictFor);
+                SystemInputGuard.setBlockedListener(monitor::noteBlockedAttempt);
                 startAppListRefresh();
                 startLockPolling();
                 startScreenSharePolling();
             } else {
+                SystemInputGuard.setAppJudge(null);
+                SystemInputGuard.setBlockedListener(null);
                 app.exitExamLockdown();
                 monitor.stop();
                 stopAppListRefresh();
@@ -476,15 +482,24 @@ public class StudentRoomView extends StudentShell implements ExamWorkspaceApp.Le
 
     private void openUrlInBrowser(String url) {
         try {
+            SystemInputGuard.noteStudentLaunch();
             boolean opened = ManagedChromeLauncher.openSecureExamUrl(url);
-            if (!opened) {
+            if (opened) {
+                Ui.toast(this, "Opening " + url + " in secured exam browser", true);
+            } else {
+                // Secured exam browser (Chrome) is missing or failed to start. Fall back to
+                // the default browser -- the website allowlist monitor still checks it --
+                // but say so honestly instead of claiming the secured browser opened.
+                System.err.println("[StudentRoomView] secured exam browser unavailable -- opening "
+                        + url + " in the default browser");
                 if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
                     Desktop.getDesktop().browse(new URI(url));
                 } else {
                     new ProcessBuilder("cmd", "/c", "start", "", url).start();
                 }
+                Ui.toast(this, "Secured exam browser is not available on this PC \u2014 opened " + url
+                        + " in your default browser. Only approved websites are allowed.", false);
             }
-            Ui.toast(this, "Opening " + url + " in secured exam browser", true);
         } catch (Exception ex) {
             Ui.toast(this, "Could not open browser: " + ex.getMessage(), false);
         }
@@ -726,20 +741,32 @@ public class StudentRoomView extends StudentShell implements ExamWorkspaceApp.Le
     }
 
     private void launch(List<AppEntry> chosen) {
+        // Every selected app gets its own try: one missing or failing app no longer
+        // stops the rest of the selection from opening.
+        List<String> started = new java.util.ArrayList<>();
+        List<String> notInstalled = new java.util.ArrayList<>();
         for (AppEntry entry : chosen) {
             if (!AppLauncher.isAvailable(entry)) {
-                Ui.toast(this, "\u201c" + entry.name() + "\u201d is allowed for this room, but is not installed on this PC. Please contact your supervisor if you need it.", false);
-                return;
+                notInstalled.add(entry.name());
+                continue;
             }
             try {
+                SystemInputGuard.noteStudentLaunch();
                 AppLauncher.launch(entry);
+                started.add(entry.name());
             } catch (IOException ex) {
                 Ui.showError(this, "Could not launch " + entry.name(), ex);
-                return;
             }
         }
-        if (chosen.size() == 1) {
-            Ui.toast(this, "Starting " + chosen.getFirst().name(), true);
+        if (!notInstalled.isEmpty()) {
+            String names = "\u201c" + String.join("\u201d, \u201c", notInstalled) + "\u201d";
+            Ui.toast(this, names + (notInstalled.size() == 1 ? " is" : " are")
+                    + " allowed for this room, but not installed on this PC. Please contact your supervisor if you need "
+                    + (notInstalled.size() == 1 ? "it." : "them."), false);
+        } else if (started.size() == 1) {
+            Ui.toast(this, "Starting " + started.getFirst(), true);
+        } else if (started.size() > 1) {
+            Ui.toast(this, "Starting " + started.size() + " apps", true);
         }
     }
 

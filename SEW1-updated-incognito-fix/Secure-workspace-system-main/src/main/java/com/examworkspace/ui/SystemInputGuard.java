@@ -1,96 +1,77 @@
 package com.examworkspace.ui;
 
 import com.examworkspace.AppInfo;
+import com.examworkspace.monitor.AppVerdict;
+import com.examworkspace.monitor.ForegroundMonitor;
+import com.sun.jna.Library;
+import com.sun.jna.Native;
 import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
-import com.sun.jna.platform.win32.Advapi32Util;
 import com.sun.jna.platform.win32.BaseTSD;
+import com.sun.jna.platform.win32.Guid;
 import com.sun.jna.platform.win32.Kernel32;
 import com.sun.jna.platform.win32.User32;
 import com.sun.jna.platform.win32.WinDef;
-import com.sun.jna.platform.win32.WinReg;
+import com.sun.jna.platform.win32.WinNT;
 import com.sun.jna.platform.win32.WinUser;
 import com.sun.jna.ptr.IntByReference;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Kiosk-style system input guard for the student exam lockdown.
  *
- * <p>The lockdown window itself (fullscreen + always-on-top + hidden taskbar, see
- * {@link ExamWorkspaceApp#enterExamLockdown()}) still leaves two holes that let a
- * student reach the rest of Windows while an exam is running:</p>
- *
+ * <p>Layers (all exam-lockdown-only, all released by {@link #release()}):</p>
  * <ol>
- *   <li><b>The Windows key.</b> A plain press opens the Start menu, and Win+Tab /
- *       Win+D / Win+arrow ... switch apps, show the desktop, or snap windows.</li>
- *   <li><b>Laptop touchpad swipes.</b> Precision touchpads feed three- and
- *       four-finger swipes straight to the Windows shell (Task View, app switcher,
- *       virtual-desktop switching). Those gestures never travel through the keyboard
- *       input queue, so no keyboard filter can see them, and switching to an empty
- *       virtual desktop changes no foreground process -- so the violation monitor
- *       never fires either.</li>
+ *   <li><b>Low-level keyboard hook</b> that swallows the Windows keys and the system
+ *       switch combinations (Alt+Tab, Alt+Esc, Alt+F4, Alt+Space, Ctrl+Esc,
+ *       Ctrl+Shift+Esc). Normal typing and shortcuts are never blocked.</li>
+ *   <li><b>Touchpad gesture lock</b> ({@link TouchpadGestureLock}): three- and
+ *       four-finger swipes and taps are turned off in the per-user precision
+ *       touchpad settings (values are created when missing, checked again every
+ *       ~2 s, and restored on exit or on the next start after a crash).</li>
+ *   <li><b>Event-driven foreground guard.</b> A WinEvent hook reacts the moment the
+ *       foreground changes, a window is minimised, or windows are cloaked by a
+ *       virtual-desktop switch; a 250 ms watchdog backs it up. Rules
+ *       ({@link ForegroundPolicy}):
+ *       <ul>
+ *         <li>Shell surface, empty desktop, or a disallowed app in front: the exam
+ *             window is taken back at once -- if a desktop switch happened, the exam
+ *             window is moved onto the desktop now on screen.</li>
+ *         <li>An allowed app (or system UI) in front: it stays in front of the exam,
+ *             but every disallowed window stacked above the exam is pushed back
+ *             under it, so background apps no longer surface around the allowed
+ *             app.</li>
+ *         <li>Exam in front: its always-on-top flag is re-applied natively if lost.</li>
+ *       </ul>
+ *       The old minimize+restore trick is gone: minimising the exam window made
+ *       Windows bring every background window forward.</li>
  * </ol>
  *
- * <p>This guard closes both holes with three independent layers:</p>
+ * <p>The allowed-app rules come from {@code StudentRoomMonitor#verdictFor} via
+ * {@link #setAppJudge(AppJudge)}, so the guard and the violation monitor always
+ * agree. Without a judge (or before the room's list is loaded) the guard behaves
+ * like before and only fights shell surfaces.</p>
  *
- * <ol>
- *   <li><b>Low-level keyboard hook</b> ({@code WH_KEYBOARD_LL}) that swallows both
- *       Windows keys (press and release) and the classic system-switch combinations
- *       (Alt+Tab, Alt+Esc, Alt+F4, Alt+Space, Ctrl+Esc, Ctrl+Shift+Esc) before any
- *       application sees them. This also kills the keystroke combinations that
- *       non-precision touchpad drivers (Synaptics/ELAN) synthesize for gestures,
- *       e.g. Ctrl+Win+Left/Right. Normal typing, shortcuts and copy/paste are never
- *       blocked, so the in-app exam editor keeps working.</li>
- *   <li><b>Foreground watchdog</b> (every 500 ms) that re-asserts the exam window
- *       whenever the foreground falls to a <i>Windows shell surface</i> -- Start menu,
- *       Task View, search/toast hosts, or the bare desktop (which is what a virtual
- *       desktop switch leaves in front). It deliberately does nothing while a real
- *       application holds the foreground: students must keep using their allowed apps
- *       (Calculator, VS Code, ...), and disallowed apps are already handled by
- *       {@code StudentRoomMonitor} (screenshot + violation + lock).</li>
- *   <li><b>Precision-touchpad gesture suppression</b> (best-effort, reversible):
- *       while engaged, {@code ThreeFingerSlideEnabled} and {@code FourFingerSlideEnabled}
- *       under {@code HKCU\Software\Microsoft\Windows\CurrentVersion\PrecisionTouchPad}
- *       are set to 0 -- exactly the values the Windows Settings app writes for the
- *       "Nothing" option. The original values are saved and restored when the guard
- *       releases (and on JVM shutdown). Values are only touched when they already
- *       exist, i.e. on machines that actually have a precision touchpad, and the key
- *       is never created.</li>
- * </ol>
- *
- * <p>Safety properties:</p>
- * <ul>
- *   <li>Engage/release are idempotent and always paired with the lockdown lifecycle.</li>
- *   <li>The hook callback catches every {@link Throwable} and returns in constant
- *       time -- a slow or throwing low-level hook gets silently removed by Windows.</li>
- *   <li>The OS removes the hook automatically if this process dies; the touchpad
- *       values are restored via a JVM shutdown hook on every graceful exit.</li>
- *   <li>The watchdog self-heals: if the hook thread ever dies it reinstalls it.</li>
- *   <li>On non-Windows systems everything degrades to a silent no-op (same approach
- *       as {@link com.examworkspace.monitor.ForegroundMonitor}).</li>
- * </ul>
+ * <p>Safety: idempotent engage/release; native callbacks catch every Throwable;
+ * calls on foreign windows are asynchronous and skip hung windows; the OS drops
+ * all hooks if the process dies; non-Windows systems get a silent no-op.</p>
  */
 public final class SystemInputGuard {
 
     private static final String LOG_PREFIX = "[SystemInputGuard] ";
     private static final String WINDOW_TITLE = AppInfo.WINDOW_TITLE;
-
-    /** Precision-touchpad registry key that stores the Settings-app gesture choices. */
-    private static final String TOUCHPAD_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\PrecisionTouchPad";
-    /**
-     * 0 = the "Nothing" option in Settings > Touchpad > Three-/Four-finger gestures.
-     * Disables the app switcher / Task View / virtual-desktop slide gestures.
-     */
-    private static final List<String> TOUCHPAD_GESTURE_VALUES =
-            List.of("ThreeFingerSlideEnabled", "FourFingerSlideEnabled");
 
     // ---- Virtual-key codes (WinUser.VK_* is not typed in JNA for all of these) ----
     private static final int VK_ESCAPE = 0x1B;
@@ -109,13 +90,32 @@ public final class SystemInputGuard {
     static final int LLKHF_UP = 0x80;
 
     // ---- Window management ----
-    private static final int SW_SHOW = 5;
-    private static final int SW_MINIMIZE = 6;
     private static final int SW_RESTORE = 9;
+    private static final int SW_SHOWNOACTIVATE = 4;
     private static final int SWP_NOSIZE = 0x1;
     private static final int SWP_NOMOVE = 0x2;
+    private static final int SWP_NOACTIVATE = 0x10;
     private static final int SWP_SHOWWINDOW = 0x40;
+    private static final int SWP_NOOWNERZORDER = 0x200;
+    private static final int SWP_ASYNCWINDOWPOS = 0x4000;
+    private static final int GWL_EXSTYLE = -20;
+    private static final int WS_EX_TOPMOST = 0x8;
+    private static final int GA_ROOTOWNER = 3;
+    private static final int DWMWA_CLOAKED = 14;
     private static final WinDef.HWND HWND_TOPMOST = new WinDef.HWND(new Pointer(-1));
+    private static final WinDef.HWND HWND_NOTOPMOST = new WinDef.HWND(new Pointer(-2));
+
+    // ---- WinEvent ids ----
+    private static final int EVENT_SYSTEM_FOREGROUND = 0x0003;
+    private static final int EVENT_SYSTEM_MINIMIZESTART = 0x0016;
+    private static final int EVENT_OBJECT_CLOAKED = 0x8017;
+    private static final int EVENT_OBJECT_UNCLOAKED = 0x8018;
+    private static final int WINEVENT_OUTOFCONTEXT = 0x0;
+    private static final int WINEVENT_SKIPOWNPROCESS = 0x2;
+
+    private static final long WATCHDOG_PERIOD_MS = 250;
+    /** Second look after an event: JavaFX re-stacks its window right after (de)activation. */
+    private static final long FOLLOW_UP_MS = 150;
 
     /**
      * Processes whose windows are Windows-shell surfaces, never real student apps.
@@ -148,6 +148,22 @@ public final class SystemInputGuard {
             "notifyiconoverflowwindow",
             "toplevelwindowforoverflowxamlisland");
 
+    /** Lets the guard ask the room monitor whether a window's app is allowed. */
+    @FunctionalInterface
+    public interface AppJudge {
+        AppVerdict judge(ForegroundMonitor.ActiveProcess process);
+    }
+
+    private interface User32Extra extends Library {
+        boolean IsIconic(WinDef.HWND hwnd);
+
+        boolean IsHungAppWindow(WinDef.HWND hwnd);
+    }
+
+    private interface DwmApi extends Library {
+        int DwmGetWindowAttribute(WinDef.HWND hwnd, int attribute, IntByReference value, int size);
+    }
+
     // ---- Lifecycle state ----
     private static final Object LIFECYCLE_LOCK = new Object();
     private static volatile boolean engaged = false;
@@ -155,13 +171,39 @@ public final class SystemInputGuard {
 
     private static volatile WinUser.HHOOK hookHandle;
     private static volatile WinUser.LowLevelKeyboardProc hookProc;
+    /** Strong reference: JNA callbacks must not be garbage-collected while hooked. */
+    private static volatile WinUser.WinEventProc winEventProc;
+    private static final List<WinNT.HANDLE> winEventHooks = new ArrayList<>();
     private static volatile Thread hookThread;
     /** Windows thread id of the hook pump thread (needed for PostThreadMessage). */
     private static volatile int hookWinThreadId;
     private static volatile ScheduledExecutorService watchdog;
-    /** Consecutive ticks in which the foreground was not ours (shell surfaces only). */
-    private static volatile int foreignForegroundTicks;
-    private static final Map<String, Integer> savedTouchpadValues = new HashMap<>();
+    private static final AtomicBoolean tickPending = new AtomicBoolean(false);
+    private static volatile VirtualDesktops virtualDesktops;
+
+    private static volatile AppJudge appJudge;
+    /** Told each time a non-allowed app is pushed away from the foreground (may be null). */
+    private static volatile java.util.function.Consumer<ForegroundMonitor.ActiveProcess> blockedListener;
+    private static volatile long lastStudentLaunchMs;
+
+    // ---- per-episode reclaim state (watchdog thread only) ----
+    private static WinDef.HWND reclaimTarget;
+    private static int reclaimAttempts;
+    private static long lastReclaimMs;
+    private static long lastReclaimLogMs;
+    private static int tickCount;
+
+    // ---- caches (watchdog thread only) ----
+    private record ProcInfo(String path, long startMs, long readAt) {
+    }
+
+    private static final Map<Integer, ProcInfo> procCache = new ConcurrentHashMap<>();
+    private static Set<Long> childPids = Set.of();
+    private static long childPidsReadAt;
+
+    private static volatile User32Extra user32Extra;
+    private static volatile DwmApi dwm;
+    private static volatile boolean nativeExtrasTried;
 
     private SystemInputGuard() {
     }
@@ -178,21 +220,21 @@ public final class SystemInputGuard {
                 return;
             }
             engaged = true;
-            foreignForegroundTicks = 0;
+            resetEpisode();
             log("engaged");
             if (!Platform.isWindows()) {
                 log("non-Windows platform -- keyboard/gesture lock is inactive (monitor keeps working)");
                 return;
             }
             try {
-                suppressTouchpadGestures();
+                TouchpadGestureLock.engage();
             } catch (Throwable t) {
                 log("touchpad gesture suppression unavailable: " + t.getMessage());
             }
             try {
-                installKeyboardHook();
+                installHooks();
             } catch (Throwable t) {
-                log("keyboard hook could not be installed: " + t.getMessage());
+                log("input hooks could not be installed: " + t.getMessage());
             }
             try {
                 startWatchdog();
@@ -214,10 +256,10 @@ public final class SystemInputGuard {
             }
             engaged = false;
             stopWatchdog();
-            uninstallKeyboardHook();
+            uninstallHooks();
             if (Platform.isWindows()) {
                 try {
-                    restoreTouchpadGestures();
+                    TouchpadGestureLock.release();
                 } catch (Throwable t) {
                     log("touchpad gesture restore failed: " + t.getMessage());
                 }
@@ -231,6 +273,53 @@ public final class SystemInputGuard {
         return engaged;
     }
 
+    /**
+     * Registers (or clears with null) the allowed-app judge of the running room.
+     * Without one the guard only fights Windows shell surfaces.
+     */
+    public static void setAppJudge(AppJudge judge) {
+        appJudge = judge;
+        requestCheck();
+    }
+
+    /**
+     * Registers (or clears with null) the listener told about every blocked attempt:
+     * a non-allowed app took the foreground and the guard pushed it away. The guard
+     * blocks so fast that the monitor's sustained-foreground flag rarely fires, so the
+     * room monitor counts these attempts instead.
+     */
+    public static void setBlockedListener(java.util.function.Consumer<ForegroundMonitor.ActiveProcess> listener) {
+        blockedListener = listener;
+    }
+
+    /**
+     * Tells the guard the student just launched an app or website from the room,
+     * so its windows (splash screens, launcher processes) are not pushed back while
+     * they start. The violation monitor still judges them as usual.
+     */
+    public static void noteStudentLaunch() {
+        lastStudentLaunchMs = System.currentTimeMillis();
+    }
+
+    /** Asks the guard to re-check the foreground now (coalesced, non-blocking). */
+    public static void requestCheck() {
+        ScheduledExecutorService w = watchdog;
+        if (w == null || !engaged) {
+            return;
+        }
+        if (tickPending.compareAndSet(false, true)) {
+            try {
+                w.execute(() -> {
+                    tickPending.set(false);
+                    watchdogTick();
+                });
+                w.schedule(SystemInputGuard::watchdogTick, FOLLOW_UP_MS, TimeUnit.MILLISECONDS);
+            } catch (RejectedExecutionException e) {
+                tickPending.set(false);
+            }
+        }
+    }
+
     private static void ensureShutdownHook() {
         if (shutdownHookInstalled) {
             return;
@@ -238,11 +327,9 @@ public final class SystemInputGuard {
         shutdownHookInstalled = true;
         try {
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                if (engaged) {
-                    try {
-                        restoreTouchpadGestures();
-                    } catch (Throwable ignored) {
-                    }
+                try {
+                    TouchpadGestureLock.release();
+                } catch (Throwable ignored) {
                 }
             }, "exam-input-guard-cleanup"));
         } catch (Throwable t) {
@@ -250,25 +337,38 @@ public final class SystemInputGuard {
         }
     }
 
-    // ------------------------------------------------------------- layer 1: hook
+    // ------------------------------------------------------- layer 1: hooks
 
-    private static void installKeyboardHook() {
+    private static void installHooks() {
         if (hookThread != null && hookThread.isAlive()) {
             return;
         }
         hookProc = SystemInputGuard::lowLevelKeyboardProc;
+        winEventProc = (hook, event, hwnd, idObject, idChild, thread, time) -> {
+            try {
+                if (engaged) {
+                    requestCheck();
+                }
+            } catch (Throwable ignored) {
+                // never let an exception cross back into native code
+            }
+        };
         Runnable pump = () -> {
             hookWinThreadId = Kernel32.INSTANCE.GetCurrentThreadId();
             try {
                 hookHandle = User32.INSTANCE.SetWindowsHookEx(WinUser.WH_KEYBOARD_LL, hookProc, null, 0);
                 if (hookHandle == null) {
                     log("SetWindowsHookEx failed -- the keyboard layer is inactive this session");
+                } else {
+                    log("low-level keyboard hook installed (Win key and system combos blocked)");
+                }
+                installWinEventHooks();
+                if (hookHandle == null && winEventHooks.isEmpty()) {
                     return;
                 }
-                log("low-level keyboard hook installed (Win key and system combos blocked)");
                 WinUser.MSG msg = new WinUser.MSG();
-                // A low-level hook is only serviced while its installing thread pumps
-                // messages -- this loop is the pump.
+                // Low-level and out-of-context WinEvent hooks are only serviced while
+                // their installing thread pumps messages -- this loop is the pump.
                 while (engaged) {
                     int result = User32.INSTANCE.GetMessage(msg, null, 0, 0);
                     if (result <= 0) {
@@ -278,7 +378,7 @@ public final class SystemInputGuard {
                     User32.INSTANCE.DispatchMessage(msg);
                 }
             } catch (Throwable t) {
-                log("keyboard hook pump stopped: " + t.getMessage());
+                log("hook pump stopped: " + t.getMessage());
             } finally {
                 try {
                     WinUser.HHOOK handle = hookHandle;
@@ -287,6 +387,13 @@ public final class SystemInputGuard {
                     }
                 } catch (Throwable ignored) {
                 }
+                for (WinNT.HANDLE h : winEventHooks) {
+                    try {
+                        User32.INSTANCE.UnhookWinEvent(h);
+                    } catch (Throwable ignored) {
+                    }
+                }
+                winEventHooks.clear();
                 hookHandle = null;
                 hookWinThreadId = 0;
             }
@@ -296,7 +403,28 @@ public final class SystemInputGuard {
         hookThread.start();
     }
 
-    private static void uninstallKeyboardHook() {
+    private static void installWinEventHooks() {
+        int[][] ranges = {
+                {EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND},
+                {EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZESTART},
+                {EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED}};
+        for (int[] r : ranges) {
+            try {
+                WinNT.HANDLE h = User32.INSTANCE.SetWinEventHook(r[0], r[1], null, winEventProc, 0, 0,
+                        WINEVENT_OUTOFCONTEXT | (r[0] == EVENT_SYSTEM_FOREGROUND ? 0 : WINEVENT_SKIPOWNPROCESS));
+                if (h != null) {
+                    winEventHooks.add(h);
+                }
+            } catch (Throwable t) {
+                log("WinEvent hook unavailable: " + t.getMessage());
+            }
+        }
+        if (!winEventHooks.isEmpty()) {
+            log("foreground event hook installed (instant reaction to app/desktop switches)");
+        }
+    }
+
+    private static void uninstallHooks() {
         int threadId = hookWinThreadId;
         if (threadId != 0) {
             try {
@@ -307,7 +435,7 @@ public final class SystemInputGuard {
             }
         }
         hookThread = null;
-        hookProc = null;
+        // hookProc / winEventProc stay referenced until the pump has unhooked them.
     }
 
     /**
@@ -380,7 +508,7 @@ public final class SystemInputGuard {
         }
     }
 
-    // ------------------------------------------------------------ layer 2: watchdog
+    // ------------------------------------------------- layer 3: foreground guard
 
     private static void startWatchdog() {
         if (watchdog != null) {
@@ -391,16 +519,23 @@ public final class SystemInputGuard {
             t.setDaemon(true);
             return t;
         });
-        watchdog.scheduleWithFixedDelay(SystemInputGuard::watchdogTick, 500, 500, TimeUnit.MILLISECONDS);
+        watchdog.scheduleWithFixedDelay(SystemInputGuard::watchdogTick,
+                WATCHDOG_PERIOD_MS, WATCHDOG_PERIOD_MS, TimeUnit.MILLISECONDS);
     }
 
     private static void stopWatchdog() {
         ScheduledExecutorService w = watchdog;
         watchdog = null;
-        foreignForegroundTicks = 0;
+        tickPending.set(false);
+        virtualDesktops = null; // bound to the old watchdog thread's COM apartment
         if (w != null) {
             w.shutdownNow();
         }
+    }
+
+    private static void resetEpisode() {
+        reclaimTarget = null;
+        reclaimAttempts = 0;
     }
 
     private static void watchdogTick() {
@@ -411,59 +546,285 @@ public final class SystemInputGuard {
             // Self-heal: if the hook thread died (message pump error, ...), reinstall it.
             Thread ht = hookThread;
             if (ht == null || !ht.isAlive()) {
-                installKeyboardHook();
+                installHooks();
+            }
+            if (++tickCount % 8 == 0) {
+                TouchpadGestureLock.reassert();
+            }
+            if (virtualDesktops == null) {
+                virtualDesktops = new VirtualDesktops(); // created on this thread (COM apartment)
             }
 
-            WinDef.HWND foreground = User32.INSTANCE.GetForegroundWindow();
-            if (foreground == null) {
-                // No foreground window = bare desktop = what a virtual-desktop switch
-                // or "show desktop" leaves in front. Take the exam window back.
-                onShellForeground();
+            WinDef.HWND exam = findExamWindow();
+            if (exam == null) {
                 return;
             }
-            if (isOwnWindow(foreground)) {
-                foreignForegroundTicks = 0;
-                return;
+            WinDef.HWND fg = User32.INSTANCE.GetForegroundWindow();
+            ForegroundPolicy.Facts facts = fg == null
+                    ? new ForegroundPolicy.Facts(false, false, true, false, AppVerdict.UNKNOWN, false)
+                    : factsFor(fg);
+            ForegroundPolicy.Action action = ForegroundPolicy.decide(facts);
+
+            // A virtual-desktop switch cloaks the exam window: always take it back.
+            if (action != ForegroundPolicy.Action.OWN && isShellCloaked(exam)) {
+                action = ForegroundPolicy.Action.RECLAIM;
             }
-            // Only shell surfaces are fought here. A real application in the
-            // foreground is legitimate (allowed apps) or the violation monitor's
-            // business (disallowed apps) -- never ours.
-            if (isShellSurface(foreground)) {
-                onShellForeground();
-            } else {
-                foreignForegroundTicks = 0;
+
+            switch (action) {
+                case OWN -> {
+                    resetEpisode();
+                    ensureTopmost(exam);
+                    restackAboveExam(exam);
+                }
+                case KEEP -> {
+                    resetEpisode();
+                    if (isIconic(exam)) {
+                        User32.INSTANCE.ShowWindow(exam, SW_SHOWNOACTIVATE);
+                    }
+                    boolean appInFront = facts.childOfOwnProcess() || facts.recentStudentLaunch()
+                            || facts.verdict() == AppVerdict.ALLOWED
+                            || facts.verdict() == AppVerdict.NEEDS_URL_CHECK;
+                    if (appInFront) {
+                        letAppCoverExam(exam, rootOf(fg));
+                    }
+                    restackAboveExam(exam);
+                }
+                case RECLAIM -> {
+                    if (fg != null && facts.verdict() == AppVerdict.NOT_ALLOWED && !fg.equals(reclaimTarget)) {
+                        notifyBlocked(fg);   // once per attempt, not once per tick
+                    }
+                    reclaim(exam, fg);
+                }
             }
         } catch (Throwable t) {
             // The watchdog must never die.
         }
     }
 
-    private static void onShellForeground() {
-        foreignForegroundTicks++;
-        WinDef.HWND hwnd = findExamWindow();
-        if (hwnd == null) {
+    /** Re-applies always-on-top natively when the exam window is in front but lost it. */
+    private static void ensureTopmost(WinDef.HWND exam) {
+        if (!isTopmost(exam)) {
+            User32.INSTANCE.SetWindowPos(exam, HWND_TOPMOST, 0, 0, 0, 0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
+    }
+
+    /**
+     * Allowed app in front: the exam window must not stay always-on-top over it.
+     * Places the exam window directly under the allowed app instead.
+     */
+    private static void letAppCoverExam(WinDef.HWND exam, WinDef.HWND appRoot) {
+        if (appRoot == null || !isTopmost(exam) || isTopmost(appRoot)) {
             return;
         }
+        User32.INSTANCE.SetWindowPos(exam, HWND_NOTOPMOST, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        User32.INSTANCE.SetWindowPos(exam, appRoot, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
+
+    /**
+     * Pushes every disallowed window that sits above the exam window back under it.
+     * Allowed apps, system UI and this app's windows are never moved.
+     */
+    private static void restackAboveExam(WinDef.HWND exam) {
+        if (appJudge == null) {
+            return; // no room rules known: keep the legacy behaviour
+        }
+        List<WinDef.HWND> above = new ArrayList<>();
+        User32.INSTANCE.EnumWindows((hwnd, data) -> {
+            if (hwnd.equals(exam)) {
+                return false; // reached the exam window: everything below is fine
+            }
+            above.add(hwnd);
+            return above.size() < 200;
+        }, null);
+        int pushed = 0;
+        for (WinDef.HWND w : above) {
+            try {
+                if (!User32.INSTANCE.IsWindowVisible(w) || isIconic(w) || isCloaked(w) || isHung(w)) {
+                    continue;
+                }
+                ForegroundPolicy.Facts f = factsFor(w);
+                boolean explorerWindow = !f.ownProcess()
+                        && "explorer".equals(normalizeProcess(procInfo(pidOf(w)).path()))
+                        && "cabinetwclass".equals(className(w).toLowerCase(Locale.ROOT));
+                if (ForegroundPolicy.pushBelowExam(f, explorerWindow)) {
+                    User32.INSTANCE.SetWindowPos(w, exam, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE
+                            | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS);
+                    pushed++;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        if (pushed > 0 && System.currentTimeMillis() - lastReclaimLogMs > 2000) {
+            lastReclaimLogMs = System.currentTimeMillis();
+            log(pushed + " non-allowed window(s) pushed back behind the exam window");
+        }
+    }
+
+    /** Takes the foreground back for the exam window. No minimize/restore. */
+    private static void reclaim(WinDef.HWND exam, WinDef.HWND fg) {
+        long now = System.currentTimeMillis();
+        if (fg == null ? reclaimTarget != null : !fg.equals(reclaimTarget)) {
+            reclaimTarget = fg;
+            reclaimAttempts = 0;
+        }
+        // Back off if a window keeps refusing (e.g. an elevated window): 1 try/second.
+        if (reclaimAttempts >= 8 && now - lastReclaimMs < 1000) {
+            return;
+        }
+        reclaimAttempts++;
+        lastReclaimMs = now;
+        if (now - lastReclaimLogMs > 2000) {
+            lastReclaimLogMs = now;
+            log("foreground left the exam (" + describe(fg) + ") -- exam window restored");
+        }
         try {
-            User32.INSTANCE.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+            if (isIconic(exam)) {
+                User32.INSTANCE.ShowWindow(exam, SW_RESTORE);
+            }
+            pullToCurrentDesktop(exam, fg);
+            User32.INSTANCE.SetWindowPos(exam, HWND_TOPMOST, 0, 0, 0, 0,
                     SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
-            if (foreignForegroundTicks <= 3) {
-                // Gentle path: the ALT tap grants SetForegroundWindow rights to this
-                // process; shell flyouts (Start, Task View, toasts) close as soon as
-                // they lose activation.
+            if (reclaimAttempts <= 2) {
+                // The ALT tap grants SetForegroundWindow rights; only the first tries,
+                // so a stubborn app does not get a stream of ALT presses.
                 tapAltKey();
-                User32.INSTANCE.SetForegroundWindow(hwnd);
-            } else {
-                // Firm path (~2 s lost): minimize + restore reliably steals focus back.
-                User32.INSTANCE.ShowWindow(hwnd, SW_MINIMIZE);
-                User32.INSTANCE.ShowWindow(hwnd, SW_RESTORE);
-                User32.INSTANCE.SetForegroundWindow(hwnd);
-                foreignForegroundTicks = 0;
+            }
+            User32.INSTANCE.SetForegroundWindow(exam);
+            if (!exam.equals(User32.INSTANCE.GetForegroundWindow())) {
+                forceForeground(exam, fg);
             }
         } catch (Throwable t) {
             log("foreground re-assert failed: " + t.getMessage());
         }
     }
+
+    /** If the student swiped to another virtual desktop, bring the exam window along. */
+    private static void pullToCurrentDesktop(WinDef.HWND exam, WinDef.HWND fg) {
+        VirtualDesktops vd = virtualDesktops;
+        if (vd == null || !Boolean.FALSE.equals(vd.isOnCurrentDesktop(exam))) {
+            return;
+        }
+        Guid.GUID target = fg != null ? vd.desktopOf(fg) : null;
+        if (target == null) {
+            target = vd.currentDesktopId();
+        }
+        if (target != null && vd.move(exam, target)) {
+            log("exam window moved onto the virtual desktop the student switched to");
+        }
+        // If the move failed, SetForegroundWindow below switches the desktop back instead.
+    }
+
+    /** Fallback when SetForegroundWindow is refused: borrow the foreground thread's input. */
+    private static void forceForeground(WinDef.HWND exam, WinDef.HWND fg) {
+        if (fg == null || isHung(fg)) {
+            return;
+        }
+        int fgThread = User32.INSTANCE.GetWindowThreadProcessId(fg, new IntByReference());
+        int me = Kernel32.INSTANCE.GetCurrentThreadId();
+        if (fgThread == 0 || fgThread == me) {
+            return;
+        }
+        WinDef.DWORD a = new WinDef.DWORD(me);
+        WinDef.DWORD b = new WinDef.DWORD(fgThread);
+        if (!User32.INSTANCE.AttachThreadInput(a, b, true)) {
+            return;
+        }
+        try {
+            User32.INSTANCE.BringWindowToTop(exam);
+            User32.INSTANCE.SetForegroundWindow(exam);
+        } finally {
+            User32.INSTANCE.AttachThreadInput(a, b, false);
+        }
+    }
+
+    private static void notifyBlocked(WinDef.HWND fg) {
+        var listener = blockedListener;
+        if (listener == null) {
+            return;
+        }
+        try {
+            listener.accept(activeProcessOf(fg));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static ForegroundMonitor.ActiveProcess activeProcessOf(WinDef.HWND hwnd) {
+        int pid = pidOf(hwnd);
+        String path = procInfo(pid).path() == null ? "" : procInfo(pid).path();
+        int sep = Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/'));
+        String file = path.isEmpty() ? "unknown-" + pid + ".exe" : (sep >= 0 ? path.substring(sep + 1) : path);
+        return new ForegroundMonitor.ActiveProcess(file, path, pid, windowText(hwnd), className(hwnd));
+    }
+
+    // ------------------------------------------------------------ facts
+
+    private static ForegroundPolicy.Facts factsFor(WinDef.HWND hwnd) {
+        int pid = pidOf(hwnd);
+        if (pid == currentPid()) {
+            return new ForegroundPolicy.Facts(true, false, false, false, AppVerdict.ALLOWED, false);
+        }
+        ProcInfo info = procInfo(pid);
+        boolean child = childPids().contains((long) pid);
+        String cls = className(hwnd);
+        boolean shell = isShellProcessName(info.path()) || isShellWindowClass(cls);
+        AppVerdict verdict = AppVerdict.UNKNOWN;
+        AppJudge judge = appJudge;
+        if (judge != null && !child) {
+            try {
+                AppVerdict v = judge.judge(activeProcessOf(hwnd));
+                verdict = v == null ? AppVerdict.UNKNOWN : v;
+            } catch (Throwable ignored) {
+            }
+        }
+        boolean recent = ForegroundPolicy.isRecentLaunch(lastStudentLaunchMs, info.startMs(),
+                System.currentTimeMillis());
+        return new ForegroundPolicy.Facts(false, child, false, shell, verdict, recent);
+    }
+
+    private static ProcInfo procInfo(int pid) {
+        long now = System.currentTimeMillis();
+        ProcInfo cached = procCache.get(pid);
+        if (cached != null && now - cached.readAt() < 10_000) {
+            return cached;
+        }
+        String path = null;
+        long start = 0;
+        try {
+            var handle = ProcessHandle.of(pid);
+            if (handle.isPresent()) {
+                var pi = handle.get().info();
+                path = pi.command().orElse(null);
+                start = pi.startInstant().map(java.time.Instant::toEpochMilli).orElse(0L);
+            }
+        } catch (Throwable ignored) {
+        }
+        if (procCache.size() > 500) {
+            procCache.clear();
+        }
+        ProcInfo fresh = new ProcInfo(path, start, now);
+        procCache.put(pid, fresh);
+        return fresh;
+    }
+
+    /** Processes started by this app (the secured exam browser, launched apps ...). */
+    private static Set<Long> childPids() {
+        long now = System.currentTimeMillis();
+        if (now - childPidsReadAt > 2000) {
+            Set<Long> s = new HashSet<>();
+            try {
+                ProcessHandle.current().descendants().forEach(h -> s.add(h.pid()));
+            } catch (Throwable ignored) {
+            }
+            childPids = s;
+            childPidsReadAt = now;
+        }
+        return childPids;
+    }
+
+    // ------------------------------------------------------------ win32 helpers
 
     private static void tapAltKey() {
         try {
@@ -542,26 +903,110 @@ public final class SystemInputGuard {
         return SHELL_WINDOW_CLASSES.contains(windowClass.toLowerCase(Locale.ROOT).trim());
     }
 
-    private static boolean isShellSurface(WinDef.HWND hwnd) {
-        IntByReference pid = new IntByReference();
-        User32.INSTANCE.GetWindowThreadProcessId(hwnd, pid);
-        String command = null;
+    private static void loadNativeExtras() {
+        if (nativeExtrasTried) {
+            return;
+        }
+        nativeExtrasTried = true;
         try {
-            command = ProcessHandle.of(pid.getValue())
-                    .map(h -> h.info().command().orElse(null))
-                    .orElse(null);
+            user32Extra = Native.load("user32", User32Extra.class);
         } catch (Throwable ignored) {
         }
-        if (isShellProcessName(command)) {
-            return true;
-        }
         try {
-            char[] buf = new char[256];
-            int len = User32.INSTANCE.GetClassName(hwnd, buf, 256);
-            return isShellWindowClass(new String(buf, 0, Math.max(0, len)));
+            dwm = Native.load("dwmapi", DwmApi.class);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean isIconic(WinDef.HWND hwnd) {
+        loadNativeExtras();
+        try {
+            return user32Extra != null && user32Extra.IsIconic(hwnd);
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    private static boolean isHung(WinDef.HWND hwnd) {
+        loadNativeExtras();
+        try {
+            return user32Extra != null && user32Extra.IsHungAppWindow(hwnd);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static int cloakedValue(WinDef.HWND hwnd) {
+        loadNativeExtras();
+        try {
+            if (dwm == null) {
+                return 0;
+            }
+            IntByReference v = new IntByReference();
+            return dwm.DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, v, 4) == 0 ? v.getValue() : 0;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private static boolean isCloaked(WinDef.HWND hwnd) {
+        return cloakedValue(hwnd) != 0;
+    }
+
+    /** DWM_CLOAKED_SHELL: the shell hid the window, e.g. it is on another virtual desktop. */
+    private static boolean isShellCloaked(WinDef.HWND hwnd) {
+        return (cloakedValue(hwnd) & 0x2) != 0;
+    }
+
+    private static boolean isTopmost(WinDef.HWND hwnd) {
+        try {
+            return (User32.INSTANCE.GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static WinDef.HWND rootOf(WinDef.HWND hwnd) {
+        try {
+            WinDef.HWND root = User32.INSTANCE.GetAncestor(hwnd, GA_ROOTOWNER);
+            return root != null ? root : hwnd;
+        } catch (Throwable t) {
+            return hwnd;
+        }
+    }
+
+    private static int pidOf(WinDef.HWND hwnd) {
+        IntByReference pid = new IntByReference();
+        User32.INSTANCE.GetWindowThreadProcessId(hwnd, pid);
+        return pid.getValue();
+    }
+
+    private static String className(WinDef.HWND hwnd) {
+        try {
+            char[] buf = new char[256];
+            int len = User32.INSTANCE.GetClassName(hwnd, buf, 256);
+            return new String(buf, 0, Math.max(0, len));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static String windowText(WinDef.HWND hwnd) {
+        try {
+            char[] buf = new char[512];
+            int len = User32.INSTANCE.GetWindowText(hwnd, buf, 512);
+            return new String(buf, 0, Math.max(0, len));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static String describe(WinDef.HWND hwnd) {
+        if (hwnd == null) {
+            return "empty desktop";
+        }
+        String name = normalizeProcess(procInfo(pidOf(hwnd)).path());
+        return (name == null ? "unknown" : name) + " / " + className(hwnd);
     }
 
     private static String normalizeProcess(String pathOrName) {
@@ -578,39 +1023,6 @@ public final class SystemInputGuard {
             name = name.substring(0, name.length() - 4);
         }
         return name;
-    }
-
-    // -------------------------------------------------- layer 3: touchpad gestures
-
-    private static void suppressTouchpadGestures() {
-        savedTouchpadValues.clear();
-        for (String value : TOUCHPAD_GESTURE_VALUES) {
-            try {
-                if (!Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, TOUCHPAD_KEY, value)) {
-                    continue; // no precision touchpad (or gesture never configured) -- leave untouched
-                }
-                int current = Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, TOUCHPAD_KEY, value);
-                savedTouchpadValues.put(value, current);
-                if (current != 0) {
-                    Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, TOUCHPAD_KEY, value, 0);
-                    log("touchpad gesture '" + value + "' suppressed (was " + current + ")");
-                }
-            } catch (Throwable t) {
-                log("could not suppress touchpad gesture '" + value + "': " + t.getMessage());
-            }
-        }
-    }
-
-    private static void restoreTouchpadGestures() {
-        for (Map.Entry<String, Integer> e : savedTouchpadValues.entrySet()) {
-            try {
-                Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, TOUCHPAD_KEY, e.getKey(), e.getValue());
-                log("touchpad gesture '" + e.getKey() + "' restored to " + e.getValue());
-            } catch (Throwable t) {
-                log("could not restore touchpad gesture '" + e.getKey() + "': " + t.getMessage());
-            }
-        }
-        savedTouchpadValues.clear();
     }
 
     private static void log(String message) {
